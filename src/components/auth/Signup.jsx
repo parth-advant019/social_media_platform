@@ -1,5 +1,50 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 export default function Signup() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (form.password !== form.confirmPassword) {
+      alert("Passwords do not match");
+      return;
+    }
+
+    const res = await fetch("/api/signup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      alert("User created successfully");
+    } else {
+      alert("Error creating user");
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen justify-center items-center bg-zinc-50 font-sans px-4 sm:px-6 md:px-8">
       <div className="w-full max-w-md bg-white p-6 rounded-xl shadow-lg">
@@ -7,7 +52,10 @@ export default function Signup() {
           <h2>Create your account</h2>
         </div>
 
-        <form action="" className="flex flex-col gap-2 w-full max-w-md">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-2 w-full max-w-md"
+        >
           <div>
             <label
               htmlFor=""
@@ -17,7 +65,10 @@ export default function Signup() {
             </label>
             <div className="mt-2">
               <input
+                name="name"
                 type="text"
+                placeholder="Username"
+                onChange={handleChange}
                 className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-black border border-gray-400"
               />
             </div>
@@ -32,7 +83,10 @@ export default function Signup() {
             </label>
             <div className="mt-2">
               <input
-                type="text"
+                name="email"
+                type="email"
+                placeholder="email"
+                onChange={handleChange}
                 className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-black border border-gray-400"
               />
             </div>
@@ -48,7 +102,10 @@ export default function Signup() {
 
             <div className="mt-2">
               <input
-                type="text"
+                name="password"
+                type="password"
+                placeholder="password"
+                onChange={handleChange}
                 className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-black border border-gray-400"
               />
             </div>
@@ -64,7 +121,10 @@ export default function Signup() {
 
             <div className="mt-2">
               <input
-                type="text"
+                name="confirmPassword"
+                type="password"
+                placeholder="confirmPassword"
+                onChange={handleChange}
                 className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-black border border-gray-400"
               />
             </div>
@@ -76,17 +136,6 @@ export default function Signup() {
               className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
             >
               Sign Up
-            </button>
-          </div>
-          <div className="mt-6 text-gray-500 text-center">
-            <h2 className="">Or continue with Google </h2>
-          </div>
-          <div className="mt-4 flex justify-center">
-            <button
-              type="submit"
-              className="flex justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-            >
-              Google
             </button>
           </div>
         </form>
